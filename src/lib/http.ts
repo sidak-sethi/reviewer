@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ZodError, type ZodTypeAny, type z } from "zod";
 import { AppError } from "./errors";
-import { findUser } from "./store";
+import { findUser } from "./users";
 import type { User } from "./types";
 
 /** Resolve the acting user from the `x-user-id` header (simulated auth). */

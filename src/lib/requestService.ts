@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { AppError } from "./errors";
-import { store } from "./store";
+import { requestRepo } from "./repository";
 import type { CreateRequestInput } from "./schemas";
 import type { RequestItem, Status, User } from "./types";
 import { validateTransition } from "./workflow";
@@ -12,8 +12,8 @@ function canView(user: User, item: RequestItem): boolean {
     : item.status !== "Draft";
 }
 
-function load(user: User, id: string): RequestItem {
-  const item = store.get(id);
+async function load(user: User, id: string): Promise<RequestItem> {
+  const item = await requestRepo.get(id);
   // 404 (not 403) when not visible so we don't leak that it exists.
   if (!item || !canView(user, item)) {
     throw new AppError(404, "NOT_FOUND", `Request ${id} not found.`);
@@ -21,7 +21,7 @@ function load(user: User, id: string): RequestItem {
   return item;
 }
 
-export function createRequest(user: User, input: CreateRequestInput): RequestItem {
+export async function createRequest(user: User, input: CreateRequestInput): Promise<RequestItem> {
   if (user.role !== "Creator") {
     throw new AppError(403, "FORBIDDEN_ROLE", "Only a Creator can create requests.");
   }
@@ -35,23 +35,22 @@ export function createRequest(user: User, input: CreateRequestInput): RequestIte
     createdAt: now,
     updatedAt: now,
   };
-  store.save(item);
+  await requestRepo.save(item);
   return item;
 }
 
-export function listRequests(user: User, status?: Status): RequestItem[] {
-  return store
-    .all()
+export async function listRequests(user: User, status?: Status): Promise<RequestItem[]> {
+  return (await requestRepo.list())
     .filter((i) => canView(user, i) && (!status || i.status === status))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-export function getRequest(user: User, id: string): RequestItem {
+export async function getRequest(user: User, id: string): Promise<RequestItem> {
   return load(user, id);
 }
 
-export function changeStatus(user: User, id: string, target: Status): RequestItem {
-  const item = load(user, id);
+export async function changeStatus(user: User, id: string, target: Status): Promise<RequestItem> {
+  const item = await load(user, id);
 
   const check = validateTransition(item.status, target, user.role);
   if (!check.ok) {
@@ -73,6 +72,6 @@ export function changeStatus(user: User, id: string, target: Status): RequestIte
     status: target,
     updatedAt: new Date().toISOString(),
   };
-  store.save(updated);
+  await requestRepo.save(updated);
   return updated;
 }

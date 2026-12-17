@@ -9,5 +9,5 @@ export const dynamic = "force-dynamic";
 export const PATCH = withErrors(async (req, { params }: { params: { id: string } }) => {
   const user = requireUser(req);
   const { status } = await parseBody(req, changeStatusSchema);
-  return NextResponse.json({ data: changeStatus(user, params.id, status) });
+  return NextResponse.json({ data: await changeStatus(user, params.id, status) });
 });

@@ -1,67 +1,68 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { AppError } from "../errors";
+import { requestRepo } from "../repository";
 import { changeStatus, createRequest, getRequest, listRequests } from "../requestService";
-import { findUser, store } from "../store";
 import type { User } from "../types";
+import { findUser } from "../users";
 
 const alice = findUser("creator-1") as User;
 const carlos = findUser("creator-2") as User;
 const riya = findUser("reviewer-1") as User;
 const input = { title: "New laptop", description: "Need one for onboarding" };
 
-function expectError(fn: () => unknown, status: number, code: string) {
-  try {
-    fn();
-  } catch (e) {
-    expect(e).toBeInstanceOf(AppError);
-    expect((e as AppError).status).toBe(status);
-    expect((e as AppError).code).toBe(code);
-    return;
-  }
-  throw new Error("expected an AppError");
+async function expectError(promise: Promise<unknown>, status: number, code: string) {
+  const e = await promise.then(
+    () => {
+      throw new Error("expected an AppError");
+    },
+    (err: unknown) => err
+  );
+  expect(e).toBeInstanceOf(AppError);
+  expect((e as AppError).status).toBe(status);
+  expect((e as AppError).code).toBe(code);
 }
 
-beforeEach(() => store.clear());
+beforeEach(() => requestRepo.clear());
 
 describe("requestService", () => {
-  it("creates requests as Draft", () => {
-    const r = createRequest(alice, input);
+  it("creates requests as Draft", async () => {
+    const r = await createRequest(alice, input);
     expect(r.status).toBe("Draft");
     expect(r.createdBy).toBe("creator-1");
   });
 
-  it("rejects creation by a Reviewer", () => {
-    expectError(() => createRequest(riya, input), 403, "FORBIDDEN_ROLE");
+  it("rejects creation by a Reviewer", async () => {
+    await expectError(createRequest(riya, input), 403, "FORBIDDEN_ROLE");
   });
 
-  it("runs the happy path Draft -> Submitted -> Approved", () => {
-    const r = createRequest(alice, input);
-    expect(changeStatus(alice, r.id, "Submitted").status).toBe("Submitted");
-    expect(changeStatus(riya, r.id, "Approved").status).toBe("Approved");
+  it("runs the happy path Draft -> Submitted -> Approved", async () => {
+    const r = await createRequest(alice, input);
+    expect((await changeStatus(alice, r.id, "Submitted")).status).toBe("Submitted");
+    expect((await changeStatus(riya, r.id, "Approved")).status).toBe("Approved");
   });
 
-  it("returns 409 for an invalid transition and 403 for the wrong role", () => {
-    const r = createRequest(alice, input);
-    expectError(() => changeStatus(riya, r.id, "Approved"), 404, "NOT_FOUND");
-    expectError(() => changeStatus(alice, r.id, "Approved"), 409, "INVALID_TRANSITION");
-    changeStatus(alice, r.id, "Submitted");
-    expectError(() => changeStatus(alice, r.id, "Approved"), 403, "FORBIDDEN_ROLE");
-    changeStatus(riya, r.id, "Approved");
-    expectError(() => changeStatus(alice, r.id, "Cancelled"), 409, "INVALID_TRANSITION");
+  it("returns 409 for an invalid transition and 403 for the wrong role", async () => {
+    const r = await createRequest(alice, input);
+    await expectError(changeStatus(riya, r.id, "Approved"), 404, "NOT_FOUND");
+    await expectError(changeStatus(alice, r.id, "Approved"), 409, "INVALID_TRANSITION");
+    await changeStatus(alice, r.id, "Submitted");
+    await expectError(changeStatus(alice, r.id, "Approved"), 403, "FORBIDDEN_ROLE");
+    await changeStatus(riya, r.id, "Approved");
+    await expectError(changeStatus(alice, r.id, "Cancelled"), 409, "INVALID_TRANSITION");
   });
 
-  it("only lets the owner submit or cancel", () => {
-    const r = createRequest(alice, input);
-    expectError(() => changeStatus(carlos, r.id, "Submitted"), 404, "NOT_FOUND");
-    changeStatus(alice, r.id, "Submitted");
-    expectError(() => changeStatus(carlos, r.id, "Cancelled"), 404, "NOT_FOUND");
+  it("only lets the owner submit or cancel", async () => {
+    const r = await createRequest(alice, input);
+    await expectError(changeStatus(carlos, r.id, "Submitted"), 404, "NOT_FOUND");
+    await changeStatus(alice, r.id, "Submitted");
+    await expectError(changeStatus(carlos, r.id, "Cancelled"), 404, "NOT_FOUND");
   });
 
-  it("hides drafts from reviewers but shows submitted requests", () => {
-    const r = createRequest(alice, input);
-    expect(listRequests(riya)).toHaveLength(0);
-    expectError(() => getRequest(riya, r.id), 404, "NOT_FOUND");
-    changeStatus(alice, r.id, "Submitted");
-    expect(listRequests(riya)).toHaveLength(1);
+  it("hides drafts from reviewers but shows submitted requests", async () => {
+    const r = await createRequest(alice, input);
+    expect(await listRequests(riya)).toHaveLength(0);
+    await expectError(getRequest(riya, r.id), 404, "NOT_FOUND");
+    await changeStatus(alice, r.id, "Submitted");
+    expect(await listRequests(riya)).toHaveLength(1);
   });
 });

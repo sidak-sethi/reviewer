@@ -6,5 +6,5 @@ export const dynamic = "force-dynamic";
 
 export const GET = withErrors(async (req, { params }: { params: { id: string } }) => {
   const user = requireUser(req);
-  return NextResponse.json({ data: getRequest(user, params.id) });
+  return NextResponse.json({ data: await getRequest(user, params.id) });
 });
