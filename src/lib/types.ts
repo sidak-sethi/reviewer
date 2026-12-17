@@ -15,6 +15,17 @@ export interface User {
   role: Role;
 }
 
+/** One status change, recorded every time a request moves. */
+export interface HistoryEntry {
+  /** null for the entry written when the request is created. */
+  from: Status | null;
+  to: Status;
+  /** id of the user who made the change */
+  by: string;
+  role: Role;
+  at: string;
+}
+
 export interface RequestItem {
   id: string;
   title: string;
@@ -23,4 +34,6 @@ export interface RequestItem {
   createdBy: string;
   createdAt: string;
   updatedAt: string;
+  /** Audit trail, oldest first. Append-only. */
+  history: HistoryEntry[];
 }

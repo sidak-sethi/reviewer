@@ -58,6 +58,24 @@ describe("requestService", () => {
     await expectError(changeStatus(carlos, r.id, "Cancelled"), 404, "NOT_FOUND");
   });
 
+  it("records every status change in the request history", async () => {
+    const r = await createRequest(alice, input);
+    await changeStatus(alice, r.id, "Submitted");
+    const done = await changeStatus(riya, r.id, "Rejected");
+    expect(done.history.map((h) => [h.from, h.to, h.by])).toEqual([
+      [null, "Draft", "creator-1"],
+      ["Draft", "Submitted", "creator-1"],
+      ["Submitted", "Rejected", "reviewer-1"],
+    ]);
+    expect(done.history[2].role).toBe("Reviewer");
+  });
+
+  it("does not add history when a change is refused", async () => {
+    const r = await createRequest(alice, input);
+    await expectError(changeStatus(alice, r.id, "Approved"), 409, "INVALID_TRANSITION");
+    expect((await getRequest(alice, r.id)).history).toHaveLength(1);
+  });
+
   it("hides drafts from reviewers but shows submitted requests", async () => {
     const r = await createRequest(alice, input);
     expect(await listRequests(riya)).toHaveLength(0);

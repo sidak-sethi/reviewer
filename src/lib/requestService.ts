@@ -34,6 +34,7 @@ export async function createRequest(user: User, input: CreateRequestInput): Prom
     createdBy: user.id,
     createdAt: now,
     updatedAt: now,
+    history: [{ from: null, to: "Draft", by: user.id, role: user.role, at: now }],
   };
   await requestRepo.save(item);
   return item;
@@ -67,10 +68,15 @@ export async function changeStatus(user: User, id: string, target: Status): Prom
     throw new AppError(403, "FORBIDDEN_OWNER", "You can only change your own requests.");
   }
 
+  const now = new Date().toISOString();
   const updated: RequestItem = {
     ...item,
     status: target,
-    updatedAt: new Date().toISOString(),
+    updatedAt: now,
+    history: [
+      ...item.history,
+      { from: item.status, to: target, by: user.id, role: user.role, at: now },
+    ],
   };
   await requestRepo.save(updated);
   return updated;
