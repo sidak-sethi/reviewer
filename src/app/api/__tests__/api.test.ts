@@ -180,3 +180,17 @@ describe("PATCH /api/requests/:id/status", () => {
     expectError(await move(d.id, undefined, { status: "Submitted" }), 401, "UNAUTHENTICATED");
   });
 });
+
+describe("GET /api/openapi.json", () => {
+  it("documents every route the app serves", async () => {
+    const { GET: spec } = await import("../openapi.json/route");
+    const r = await json(spec());
+    expect(r.status).toBe(200);
+    expect(Object.keys(r.body.paths).sort()).toEqual([
+      "/api/requests",
+      "/api/requests/{id}",
+      "/api/requests/{id}/status",
+      "/api/users",
+    ]);
+  });
+});
