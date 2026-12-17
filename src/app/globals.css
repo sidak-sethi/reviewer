@@ -284,7 +284,7 @@ textarea { resize: vertical; min-height: 88px; }
   background: var(--ink); color: #dde4ec; border-radius: var(--r-md);
   padding: 14px; font: 0.78rem/1.55 var(--code); overflow-x: auto;
 }
-.exchange .line { white-space: pre; }
+.exchange .line { white-space: pre-wrap; word-break: break-word; }
 .exchange .dim { color: #8d9aab; }
 .exchange .status-ok { color: #7fd6a6; }
 .exchange .status-err { color: #ff9c8f; }
