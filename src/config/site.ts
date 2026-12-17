@@ -3,16 +3,16 @@
  * edit before deploying.
  */
 export const site = {
-  /** Shown in the top-left corner, the intro and the footer. */
-  name: "Sidak Sethi",
+  /** Shown in the intro and the footer. */
+  name: "Sidak Singh",
   /** What this was built for, finishing the sentence "I built this as ..." */
   builtFor: "a full-stack take-home assignment",
   /**
    * Either a full URL (Google Drive, Notion...) or a path to a file in
    * /public, e.g. put your PDF at public/resume.pdf and use "/resume.pdf".
    */
-  resumeUrl: "https://example.com/your-resume.pdf",
-  portfolioUrl: "https://example.com",
+  resumeUrl: "/Sidak_Singh_Resume.pdf",
+  portfolioUrl: "https://sidak-singh.up.railway.app",
   repoUrl: "https://github.com/sidak-sethi/reviewer",
   /** Optional. Leave empty to hide it from the footer. */
   email: "",

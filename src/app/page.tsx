@@ -16,9 +16,6 @@ export default function Landing() {
     <div className="landing">
       <div className="l-wrap">
         <header className="l-top">
-          <Link href="/" className="l-name">
-            {site.name}
-          </Link>
           <nav className="l-links" aria-label="Site">
             <Link href="/app">Workspace</Link>
             <Link href="/docs">API docs</Link>

@@ -4,7 +4,8 @@
 
 A small full-stack app (Next.js App Router + TypeScript) where **Creators** draft and submit requests and **Reviewers** approve or reject them. The backend enforces role-based access and a strict status workflow, records an audit trail of every change, and returns structured errors. The UI is a thin client on top of it.
 
-**Live demo:** https://your-app.vercel.app  ·  **API reference:** https://your-app.vercel.app/docs
+**Live demo:** https://sidak-reviewer.up.railway.app  
+**API reference:** https://sidak-reviewer.up.railway.app/docs
 
 ![Workspace showing requests with their status history](docs/screenshots/workspace.png)
 
@@ -217,7 +218,7 @@ export const requestRepo: RequestRepository = new PrismaRequestRepository(prisma
 
 ### Deployment note
 
-On serverless hosts such as Vercel, in-memory data is per instance and is lost when an instance is recycled, so the live demo may reset between visits. That's expected for this assignment; the repository interface above is where persistence would go.
+The live demo runs on Railway as a single long-running Node process (`npm run build && npm start`). Data is kept in memory, so it resets to the example requests whenever the service restarts or redeploys. That's expected for this assignment; the repository interface above is where persistence would go.
 
 ## Project structure
 
