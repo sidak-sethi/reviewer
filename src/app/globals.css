@@ -294,6 +294,9 @@ textarea { resize: vertical; min-height: 88px; }
 
 @media (max-width: 920px) {
   .workspace { grid-template-columns: 1fr; }
+  /* On one column, show the list before the rules panel. */
+  .side { display: contents; }
+  .rules { order: 2; }
   .appbar-inner { gap: 12px; }
   .acting { width: 100%; }
   .persona { flex: 1; }
@@ -321,7 +324,7 @@ textarea { resize: vertical; min-height: 88px; }
   display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 56px;
   align-items: center; padding: 56px 0 88px;
 }
-.hero h1 { font-size: clamp(2.6rem, 5.6vw, 4.6rem); max-width: 13ch; }
+.hero h1 { font-size: clamp(2.5rem, 5vw, 4rem); max-width: 16ch; }
 .hero-lede { font-size: 1.15rem; line-height: 1.6; color: var(--ink-soft); max-width: 52ch; margin-top: 22px; }
 .hero-lede strong { color: var(--ink); font-weight: 650; }
 .hero-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
@@ -338,8 +341,6 @@ textarea { resize: vertical; min-height: 88px; }
   padding: 26px 28px 30px;
   box-shadow: 0 1px 0 var(--rule), 0 18px 40px -24px #1b263355;
   transform: rotate(1.2deg);
-  background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--rule-soft) 31px 32px);
-  background-position: 0 118px;
 }
 .routing::before {
   content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
@@ -349,18 +350,24 @@ textarea { resize: vertical; min-height: 88px; }
 .routing-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 2px solid var(--ink); padding-bottom: 10px; }
 .routing-head h2 { font-size: 1.1rem; font-stretch: 75%; letter-spacing: 0.02em; }
 .routing-head span { font-size: 0.8rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
-.routing dl { display: grid; grid-template-columns: 92px 1fr; margin: 14px 0 6px; font-size: 0.92rem; row-gap: 4px; }
+.routing dl { display: grid; grid-template-columns: 112px 1fr; margin: 14px 0 6px; font-size: 0.92rem; row-gap: 4px; }
 .routing dt { color: var(--ink-faint); }
 .routing dd { margin: 0; font-weight: 550; }
 .routing ol { list-style: none; padding: 0; margin: 14px 0 0; }
 .routing ol li {
   display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px;
-  height: 32px; font-size: 0.92rem;
+  height: 38px; font-size: 0.95rem; border-bottom: 1px solid var(--rule-soft);
 }
 .routing ol li .dot { width: 11px; height: 11px; border-radius: 50%; border: 2.5px solid var(--s); margin-left: 3px; }
 .routing ol li .t { color: var(--ink-faint); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
 .routing .hand { font-family: var(--display); font-stretch: 90%; font-weight: 600; }
-.routing .final-stamp { position: absolute; right: 26px; bottom: 34px; font-size: 2.2rem; --tilt: -11deg; }
+.routing-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  min-height: 92px; margin-top: 6px; padding-top: 10px;
+  font-size: 0.8rem; color: var(--ink-faint);
+}
+.routing-foot > span:first-child { align-self: flex-start; }
+.routing .final-stamp { font-size: 2.3rem; --tilt: -9deg; margin-right: 8px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .routing ol li { animation: write-in 380ms ease-out both; }
@@ -377,7 +384,7 @@ textarea { resize: vertical; min-height: 88px; }
 .l-section h2 { font-size: 2rem; max-width: 18ch; }
 
 .flow { margin-top: 36px; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-md); padding: 28px 20px; overflow-x: auto; }
-.flow svg { display: block; min-width: 720px; width: 100%; height: auto; }
+.flow svg { display: block; min-width: 760px; width: 100%; height: auto; }
 .flow-caption { margin-top: 12px; font-size: 0.88rem; color: var(--ink-faint); }
 
 .notes { margin: 40px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; }
@@ -387,7 +394,7 @@ textarea { resize: vertical; min-height: 88px; }
 .note code { background: var(--rule-soft); padding: 1px 5px; border-radius: 3px; color: var(--ink); }
 
 .l-cta { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; align-items: center; }
-.l-cta h2 { max-width: 22ch; }
+.l-cta h2 { max-width: 28ch; }
 .l-cta p { color: var(--ink-soft); margin-top: 10px; max-width: 54ch; }
 
 .l-foot { padding: 28px 0 40px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--ink-faint); font-size: 0.88rem; }
