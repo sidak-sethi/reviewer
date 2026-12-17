@@ -1,3 +1,4 @@
+import { seedRequests } from "./seed";
 import type { RequestItem } from "./types";
 
 /**
@@ -35,7 +36,9 @@ export class InMemoryRequestRepository implements RequestRepository {
 
 /**
  * Kept on globalThis so Next.js dev hot-reloads don't wipe the data
- * between module reloads.
+ * between module reloads. Seeded with example requests, except in tests.
  */
 const g = globalThis as unknown as { __requestRepo?: RequestRepository };
-export const requestRepo: RequestRepository = (g.__requestRepo ??= new InMemoryRequestRepository());
+export const requestRepo: RequestRepository = (g.__requestRepo ??= new InMemoryRequestRepository(
+  process.env.VITEST ? new Map() : seedRequests()
+));
