@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppBar } from "@/components/AppBar";
 import { ComposeForm } from "@/components/ComposeForm";
 import { RequestSlip, type MoveFn } from "@/components/RequestSlip";
+import { RulesPanel } from "@/components/RulesPanel";
 import { api } from "@/lib/apiClient";
 import { STATUSES, type RequestItem, type Status, type User } from "@/lib/types";
 
@@ -128,6 +129,7 @@ export default function Workspace() {
               </p>
             </section>
           )}
+          {user && <RulesPanel onDataChanged={refresh} />}
         </aside>
 
         <section aria-labelledby="list-title">
