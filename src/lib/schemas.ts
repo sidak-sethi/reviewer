@@ -21,8 +21,19 @@ export const changeStatusSchema = z
     status: z.enum(STATUSES, {
       errorMap: () => ({ message: `status must be one of: ${STATUSES.join(", ")}` }),
     }),
+    /** Optional note a Reviewer can attach when rejecting. Not part of the PRD. */
+    reason: z
+      .string()
+      .trim()
+      .min(1, "reason cannot be empty")
+      .max(500, "reason must be at most 500 characters")
+      .optional(),
   })
-  .strict();
+  .strict()
+  .refine((b) => b.reason === undefined || b.status === "Rejected", {
+    message: "reason is only accepted when status is Rejected",
+    path: ["reason"],
+  });
 
 export type CreateRequestInput = z.infer<typeof createRequestSchema>;
 export type ChangeStatusInput = z.infer<typeof changeStatusSchema>;

@@ -70,6 +70,13 @@ describe("requestService", () => {
     expect(done.history[2].role).toBe("Reviewer");
   });
 
+  it("stores an optional rejection reason on the history entry", async () => {
+    const r = await createRequest(alice, input);
+    await changeStatus(alice, r.id, "Submitted");
+    const done = await changeStatus(riya, r.id, "Rejected", "Budget frozen until Q3");
+    expect(done.history.at(-1)?.reason).toBe("Budget frozen until Q3");
+  });
+
   it("does not add history when a change is refused", async () => {
     const r = await createRequest(alice, input);
     await expectError(changeStatus(alice, r.id, "Approved"), 409, "INVALID_TRANSITION");

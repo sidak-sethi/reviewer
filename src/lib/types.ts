@@ -24,6 +24,8 @@ export interface HistoryEntry {
   by: string;
   role: Role;
   at: string;
+  /** Optional note, only ever set on a move to Rejected. */
+  reason?: string;
 }
 
 export interface RequestItem {

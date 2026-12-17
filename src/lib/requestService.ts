@@ -50,7 +50,12 @@ export async function getRequest(user: User, id: string): Promise<RequestItem> {
   return load(user, id);
 }
 
-export async function changeStatus(user: User, id: string, target: Status): Promise<RequestItem> {
+export async function changeStatus(
+  user: User,
+  id: string,
+  target: Status,
+  reason?: string
+): Promise<RequestItem> {
   const item = await load(user, id);
 
   const check = validateTransition(item.status, target, user.role);
@@ -75,7 +80,14 @@ export async function changeStatus(user: User, id: string, target: Status): Prom
     updatedAt: now,
     history: [
       ...item.history,
-      { from: item.status, to: target, by: user.id, role: user.role, at: now },
+      {
+        from: item.status,
+        to: target,
+        by: user.id,
+        role: user.role,
+        at: now,
+        ...(reason ? { reason } : {}),
+      },
     ],
   };
   await requestRepo.save(updated);

@@ -5,9 +5,12 @@ import { changeStatusSchema } from "@/lib/schemas";
 
 export const dynamic = "force-dynamic";
 
-/** PATCH /api/requests/:id/status  body: { "status": "Submitted" } */
+/**
+ * PATCH /api/requests/:id/status
+ * body: { "status": "Submitted" }  or  { "status": "Rejected", "reason": "..." }
+ */
 export const PATCH = withErrors(async (req, { params }: { params: { id: string } }) => {
   const user = requireUser(req);
-  const { status } = await parseBody(req, changeStatusSchema);
-  return NextResponse.json({ data: await changeStatus(user, params.id, status) });
+  const { status, reason } = await parseBody(req, changeStatusSchema);
+  return NextResponse.json({ data: await changeStatus(user, params.id, status, reason) });
 });
